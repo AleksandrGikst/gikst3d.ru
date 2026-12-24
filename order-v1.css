@@ -1,0 +1,7 @@
+.gik-order{margin:18px 0;padding:16px;border:1px solid var(--line,#9baca4);border-radius:14px;font:normal 15px/1.5 system-ui;text-align:left;overflow-wrap:anywhere}
+.gik-order a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.gik-order select,.gik-order input{display:block;width:100%;margin:8px 0;padding:10px;border:1px solid #81948a;border-radius:8px;background:#fff;color:#19352b;font:16px system-ui;box-sizing:border-box}
+.gik-order summary{font-weight:650;cursor:pointer}
+.gik-order .gik-pay{display:block;text-align:center;padding:13px 10px;border-radius:10px;background:#18533f;color:white;font-weight:650;text-decoration:none;margin:12px 0}
+.gik-order label[hidden]{display:none}
+.gik-order small{display:block;font:inherit;font-size:14px;margin-top:8px}
