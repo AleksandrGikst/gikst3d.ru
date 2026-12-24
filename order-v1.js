@@ -5,7 +5,7 @@
  const base=new URL(wa.href),original=(base.searchParams.get('text')||document.title).replace(/Город доставки:\s*$/,'').trim();
  const select=block.querySelector('select'),office=block.querySelector('input'),label=block.querySelector('label');
  let quote='';
- const size=Array.from(document.querySelectorAll('dt')).find(d=>d.textContent.trim()==='Размер')?.nextElementSibling?.textContent || '';
+ const size=Array.from(document.querySelectorAll('dt')).find(d=>d.textContent.trim()==='Размер')?.nextElementSibling?.textContent || document.querySelector('.facts span')?.textContent || '';
  if(/^\s*29\s*[×хx]\s*29\s*см\s*$/i.test(size)||(!size&&/29\s*[×хx]\s*29\s*см/i.test(original))){
   const panel=document.createElement('div');
   panel.innerHTML='<label>Индекс получателя<input inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="Например, 101000"></label><button type="button" style="border:0;border-radius:10px;padding:12px 16px;background:#215440;color:white;font:inherit;cursor:pointer;margin:8px 0">Рассчитать доставку</button><div role="status" style="line-height:1.5;margin-bottom:8px"></div>';
