@@ -276,7 +276,7 @@ footer { padding-block: 40px 56px; border-top: 1px solid var(--line); display: f
 <style>
 .real-gallery{max-width:920px;margin:24px auto 42px;padding:0 4px}.real-gallery__track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.real-gallery__slide{flex:0 0 100%;margin:0;scroll-snap-align:center}.real-gallery__slide img{display:block;width:100%;height:clamp(250px,62vw,560px);object-fit:contain;border-radius:16px;background:#f3f2ec}.real-gallery__slide figcaption{padding:8px 4px;color:#5c655e;font-size:.9rem}.real-gallery__controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}.real-gallery__controls[hidden]{display:none}.real-gallery__controls button{min-width:42px;min-height:42px;border:1px solid #ccd2c9;border-radius:50%;background:#fff;color:#1d2a23;font-size:1.15rem;cursor:pointer}.real-gallery__counter{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;color:#5c655e}.real-gallery__track:focus-visible,.real-gallery__controls button:focus-visible{outline:3px solid #f28a31;outline-offset:3px}@media(max-width:600px){.real-gallery{margin:16px auto 30px}.real-gallery__track{gap:10px}.real-gallery__slide img{height:clamp(230px,78vw,420px)}}
 </style>
-<link rel="stylesheet" href="/order-v1.css"></head>
+<link rel="stylesheet" href="/order-v1.css"><style>.order-note{background:#edf4ef;color:#214836;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55;margin:16px 0;overflow-wrap:anywhere}.gik-order input,.gik-order select{box-sizing:border-box;max-width:100%;font-size:16px}</style></head>
 <body>
 <header class="bar">
   <div class="wrap">
@@ -311,11 +311,11 @@ footer { padding-block: 40px 56px; border-top: 1px solid var(--line); display: f
           <dt>Срок</dt><dd>Под заказ, 5–7 дней</dd>
           <dt>Доставка</dt><dd>СДЭК по всей России</dd>
         <dt>Комплект</dt><dd>Готовая карта в рамке с крепёжными отверстиями и защитной упаковкой для перевозки</dd></dl>
-        <div class="gik-order" data-shipping><strong>Доставка СДЭК из Челябинска</strong>
+        <div class="order-note"><b>Изготовление</b> · 5–7 дней.<br>Доставка из Челябинска оплачивается отдельно. Срок в пути считаем с отправки.</div><div class="gik-order" data-shipping><strong>Доставка СДЭК из Челябинска</strong>
 <select aria-label="Способ доставки СДЭК"><option value="point">В пункт выдачи</option><option value="door">Курьером до двери</option></select>
 <label><a href="https://www.cdek.ru/ru/offices/" target="_blank" rel="noopener noreferrer">Найти пункт на карте СДЭК ↗</a>
 <input aria-label="Код пункта выдачи СДЭК" class="ym-disable-keys" autocomplete="off" placeholder="Код ПВЗ, если уже выбрали" maxlength="24"></label>
-<small>Напишите город в сообщении ниже. Мы подтвердим стоимость и срок доставки до оплаты карты. Если тариф позволяет, доставку вы оплатите отдельно при получении.</small></div><div class="buy">
+<small>Пришлите город в Telegram или WhatsApp. Подтвердим срок и стоимость доставки до оплаты. Оплачивайте карту через Robokassa только после согласования заказа.</small></div><div class="buy">
           <a class="btn route" href="https://wa.me/79514671761?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BA%D1%83%D0%BF%D0%B8%D1%82%D1%8C%20%D0%BA%D0%B0%D1%80%D1%82%D1%83%20%C2%AB%D0%90%D0%B7%D0%B5%D1%80%D0%B1%D0%B0%D0%B9%D0%B4%D0%B6%D0%B0%D0%BD%C2%BB%2C%2029%20%C3%97%2029%20%D1%81%D0%BC%2C%205%20900%20%E2%82%BD.%20%28gikst3d.ru/azerbaydzhan/%29%0A%D0%93%D0%BE%D1%80%D0%BE%D0%B4%20%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B8%3A%20" target="_blank" rel="noopener" onclick="try{ym(114006332,'reachGoal','buy_wa')}catch(e){}">Купить в WhatsApp</a>
           <a class="btn" href="https://t.me/gikst3d" target="_blank" rel="noopener" data-msg="Здравствуйте! Хочу купить карту «Азербайджан», 29 × 29 см, 5 900 ₽. (gikst3d.ru/azerbaydzhan/)
 Город доставки: " onclick="try{navigator.clipboard.writeText(this.dataset.msg)}catch(e){};try{ym(114006332,'reachGoal','buy_tg')}catch(e){}">Купить в Telegram</a>
@@ -394,6 +394,6 @@ footer { padding-block: 40px 56px; border-top: 1px solid var(--line); display: f
     <span class="mono">Данные рельефа: Copernicus DEM GLO-30</span>
   </footer>
 </main>
-<script src="/order-v1.js"></script></body>
+<script src="/order-v2.js"></script></body>
 </html>
 
