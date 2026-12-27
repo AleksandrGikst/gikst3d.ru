@@ -24,6 +24,9 @@
  const base=new URL(wa.href),original=(base.searchParams.get('text')||document.title).replace(/Город доставки:\s*$/,'').trim();
  const select=block.querySelector('select'),office=block.querySelector('input'),label=block.querySelector('label');
  let quote='';
+ const priceText=(box.querySelector('.price-big')||document.querySelector('.facts span:nth-child(2)'))?.textContent.replace(/\s/g,'')||'';
+ const price=/^\d+₽$/.test(priceText)?Number(priceText.slice(0,-1)):0;
+ const money=value=>value.toLocaleString('ru-RU')+' ₽';
  const size=Array.from(document.querySelectorAll('dt')).find(d=>d.textContent.trim()==='Размер')?.nextElementSibling?.textContent || document.querySelector('.facts span')?.textContent || '';
  if(/^\s*29\s*[×хx]\s*29\s*см\s*$/i.test(size)||(!size&&/29\s*[×хx]\s*29\s*см/i.test(original))){
   const panel=document.createElement('div');
@@ -36,7 +39,9 @@
    quote='';status.textContent='';refresh();
   }
   zip.addEventListener('input',reset);
-  select.addEventListener('change',reset);
+  select.addEventListener('change',()=>{
+   if(quote||button.disabled)calculate();else reset();
+  });
   async function calculate(){
    reset();
    if(!/^[1-9][0-9]{5}$/.test(zip.value)){
@@ -50,10 +55,16 @@
     if(!response.ok)throw Error();
     const rate=(await response.json()).rates.find(r=>r.code===(door?137:136));
     if(request!==current)return;
-    if(!rate||!(rate.rub>0)||![rate.minDays,rate.maxDays].every(Number.isInteger))throw Error();
+    if(!rate||!Number.isFinite(rate.rub)||rate.rub<=0||rate.minDays<0||rate.maxDays<rate.minDays||![rate.minDays,rate.maxDays].every(Number.isInteger))throw Error();
     const days=rate.minDays===rate.maxDays?rate.minDays:rate.minDays+'–'+rate.maxDays;
     quote='Индекс '+zip.value+' · примерно '+rate.rub.toLocaleString('ru-RU')+' ₽ · '+days+' дн. после отправки';
     hit('shipping_success');status.textContent=(door?'До двери':'До ПВЗ')+' · '+quote;
+    if(price){
+      const total=document.createElement('strong');
+      total.style.display='block';
+      total.textContent='Карта с доставкой ≈ '+money(price+rate.rub);
+      status.append(total,'Карта — '+money(price)+'. Доставка оплачивается отдельно.');
+    }
     refresh();
    }catch{
     if(request===current)hit('shipping_error');if(request===current)status.textContent='Не удалось получить тариф. Проверьте индекс или напишите нам для расчёта.';
