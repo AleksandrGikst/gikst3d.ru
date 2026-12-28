@@ -23,12 +23,20 @@
  const box=document.getElementById('order'),wa=box.querySelector('a[href^="https://wa.me/"]'),tg=box.querySelector('a[href="https://t.me/gikst3d"]');
  const base=new URL(wa.href),original=(base.searchParams.get('text')||document.title).replace(/Город доставки:\s*$/,'').trim();
  const select=block.querySelector('select'),office=block.querySelector('input'),label=block.querySelector('label');
+ const enabled=["baikal","elbrus","sulakskiy-kanon","sverdlovskaya-oblast","bashkiria","moscow-oblast","dagestan","chechnya","zyuratkul","krym","georgia","azerbaydzhan","kamchatka","ladoga","belukha","respublika-altay","issyk-kul"].includes(location.pathname.split('/')[1]);
  let quote='';
  const priceText=(box.querySelector('.price-big')||document.querySelector('.facts span:nth-child(2)'))?.textContent.replace(/\s/g,'')||'';
  const price=/^\d+₽$/.test(priceText)?Number(priceText.slice(0,-1)):0;
  const money=value=>value.toLocaleString('ru-RU')+' ₽';
  const size=Array.from(document.querySelectorAll('dt')).find(d=>d.textContent.trim()==='Размер')?.nextElementSibling?.textContent || document.querySelector('.facts span')?.textContent || '';
  if(/^\s*29\s*[×хx]\s*29\s*см\s*$/i.test(size)||(!size&&/29\s*[×хx]\s*29\s*см/i.test(original))){
+  if(enabled&&price===5900){
+   const note=block.querySelector('small');
+   if(note)note.textContent='Для оплаты картой или СБП рассчитайте доставку и заполните форму. Если нужна помощь с выбором ПВЗ, напишите нам до оплаты.';
+   office.placeholder='Код ПВЗ с карты СДЭК';
+   const old=box.querySelector('details.gik-order');if(old?.style)old.style.display='none';
+   const info=box.querySelector('.order-note');if(info&&info.innerHTML)info.innerHTML=info.innerHTML.replace('Доставка из Челябинска оплачивается отдельно.','Доставка из Челябинска включается в итоговую сумму после расчёта.');
+  }
   const panel=document.createElement('div');
   panel.innerHTML='<label>Индекс получателя<input class="ym-disable-keys" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="Например, 101000"></label><button type="button" style="border:0;border-radius:10px;padding:12px 16px;background:#215440;color:white;font:inherit;cursor:pointer;margin:8px 0">Рассчитать доставку</button><div role="status" style="line-height:1.5;margin-bottom:8px"></div>';
   block.insertBefore(panel,block.querySelector('small'));
@@ -62,8 +70,40 @@
     if(price){
       const total=document.createElement('strong');
       total.style.display='block';
-      total.textContent='Карта с доставкой ≈ '+money(price+rate.rub);
-      status.append(total,'Карта — '+money(price)+'. Доставка оплачивается отдельно.');
+      total.textContent='Карта с доставкой · '+money(price+rate.rub);
+      status.append(total,'Карта — '+money(price)+'. Доставка — '+money(rate.rub)+'.');
+      const endpoint=enabled&&price===5900?'https://functions.yandexcloud.net/d4efjkh4bhe23luhp193':'';
+      if(endpoint&&/^https:\/\/functions\.yandexcloud\.net\/[a-z0-9]+$/.test(endpoint)){
+        const form=document.createElement('form');
+        form.style.cssText='display:grid;gap:12px;margin:16px 0;min-width:0';form.className='ym-disable-keys';
+        form.innerHTML='<label>Имя и фамилия<input required name="recipient" autocomplete="name" minlength="3" maxlength="100" class="ym-disable-keys"></label><label>Телефон<input type="tel" class="ym-disable-keys" name="phone" required autocomplete="tel" placeholder="+7 900 000-00-00"></label>'+(door?'<label>Город, улица, дом и квартира<input name="address" class="ym-disable-keys" required minlength="5" maxlength="200" autocomplete="street-address"></label>':'<p>Укажите код пункта выдачи в поле выше.</p>')+'<label><input type="checkbox" required style="width:auto"> Принимаю <a href="/oferta/" target="_blank" rel="noopener">оферту</a></label><label><input type="checkbox" required style="width:auto"> Согласен на обработку данных для оформления и доставки заказа</label><button type="submit">Перейти к оплате · '+money(price+rate.rub)+'</button><p role="alert"></p>';
+        status.append(form);
+        const pay=form.querySelector('button'),notice=form.querySelector('[role=alert]');
+        pay.style.cssText=button.style.cssText;
+        form.onsubmit=async e=>{
+          e.preventDefault();if(pay.disabled||request!==current||current.signal.aborted)return;
+          const destination=door?form.elements.address.value.trim():office.value.trim().toUpperCase();
+          const phone=form.elements.phone.value.replace(/\D/g,'').replace(/^8/,'7');
+          if(!/^7\d{10}$/.test(phone)){notice.textContent='Укажите телефон с кодом +7.';return}
+          if(!door&&!/^[A-Z0-9_-]{3,24}$/.test(destination)){notice.textContent='Проверьте код ПВЗ.';office.focus();return}
+          const data={item:location.pathname.split('/')[1],zip:zip.value,delivery:door?'door':'point',destination,name:form.elements.recipient.value.trim(),phone:'+'+phone,consent:true,total:Math.round((price+rate.rub)*100)};
+          let leaving=false;pay.disabled=true;notice.textContent='Проверяем тариф СДЭК…';
+          const controls=[...form.elements,office,select,zip,button];controls.forEach(x=>x.disabled=true);
+          try{
+            const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(40000),redirect:'error'});
+            if(r.status===409){notice.textContent='Стоимость изменилась. Рассчитайте доставку заново.';return}
+            if(!r.ok)throw Error();
+            const p=await r.json();
+            if(p.MerchantLogin!=='gikst3d'||!/^\d+$/.test(p.InvId)||p.OutSum!==(data.total/100).toFixed(2)||!/^\w{32}$/.test(p.SignatureValue))throw Error();
+            const target=document.createElement('form');target.method='POST';target.action='https://auth.robokassa.ru/Merchant/Index.aspx';
+            for(const k of ['MerchantLogin','InvId','OutSum','SignatureValue']){
+              const input=document.createElement('input');input.type='hidden';input.name=k;input.value=p[k];target.append(input);
+            }
+            document.body.append(target);hit('payment_open');target.submit();leaving=true;pay.textContent='Переходим к оплате…';return;
+          }catch{notice.textContent='Не удалось перейти к оплате. Свяжитесь с нами для проверки заказа.'}
+          finally{if(!leaving)controls.forEach(x=>x.disabled=false)}
+        };
+      }
     }
     refresh();
    }catch{
